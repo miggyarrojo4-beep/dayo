@@ -1,0 +1,144 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and account information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "email": { "type": "string", "format": "email" },
+        "name": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "admin", "staff"] },
+        "membershipId": { "type": "string", "description": "Reference to Membership" },
+        "isVerified": { "type": "boolean" },
+        "photoURL": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Role": {
+      "title": "Role",
+      "description": "System roles and their associated permissions",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "permissions": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "Court": {
+      "title": "Court",
+      "description": "Pickleball court metadata",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "hourlyRate": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "amenities": { "type": "array", "items": { "type": "string" } },
+        "location": { "type": "object", "properties": { "lat": { "type": "number" }, "lng": { "type": "number" } } }
+      },
+      "required": ["name", "hourlyRate"]
+    },
+    "Reservation": {
+      "title": "Reservation",
+      "description": "Court booking record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "courtId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "timeSlot": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "cancelled", "completed"] },
+        "paymentId": { "type": "string" },
+        "totalPrice": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "courtId", "date", "timeSlot", "status"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Transaction record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "reservationId": { "type": "string" },
+        "amount": { "type": "number" },
+        "method": { "type": "string" },
+        "referenceNo": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "success", "failed"] },
+        "invoiceId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Billing document",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "reservationId": { "type": "string" },
+        "paymentId": { "type": "string" },
+        "amount": { "type": "number" },
+        "issuedAt": { "type": "string", "format": "date-time" },
+        "dueDate": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["unpaid", "paid", "overdue"] }
+      }
+    },
+    "Membership": {
+      "title": "Membership",
+      "description": "User subscription tiers",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "price": { "type": "number" },
+        "benefits": { "type": "array", "items": { "type": "string" } },
+        "durationMonths": { "type": "integer" }
+      }
+    },
+    "AuditLog": {
+      "title": "Audit Log",
+      "description": "System activity tracking",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "action": { "type": "string" },
+        "entity": { "type": "string" },
+        "entityId": { "type": "string" },
+        "details": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      }
+    },
+    "PromoCode": {
+      "title": "Promo Code",
+      "description": "Discount codes",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "discountType": { "type": "string", "enum": ["percentage", "fixed"] },
+        "value": { "type": "number" },
+        "expiryDate": { "type": "string", "format": "date-time" },
+        "usageLimit": { "type": "integer" },
+        "currentUsage": { "type": "integer" }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{uid}": { "schema": "User", "description": "Users collection keyed by Firebase UID" },
+    "/roles/{roleId}": { "schema": "Role", "description": "System roles" },
+    "/courts/{courtId}": { "schema": "Court", "description": "Primary court information" },
+    "/courts/{courtId}/images/{imageId}": { "schema": "object", "description": "Court image subcollection" },
+    "/courts/{courtId}/reviews/{reviewId}": { "schema": "object", "description": "User reviews for courts" },
+    "/courts/{courtId}/operatingHours/{dayId}": { "schema": "object", "description": "Schedule per day" },
+    "/courts/{courtId}/maintenance/{maintenanceId}": { "schema": "object", "description": "Maintenance periods" },
+    "/reservations/{reservationId}": { "schema": "Reservation", "description": "All bookings" },
+    "/payments/{paymentId}": { "schema": "Payment", "description": "Financial transactions" },
+    "/invoices/{invoiceId}": { "schema": "Invoice", "description": "Billing records" },
+    "/memberships/{membershipId}": { "schema": "Membership", "description": "Subscription tiers" },
+    "/promoCodes/{codeId}": { "schema": "PromoCode", "description": "Discount codes" },
+    "/auditLogs/{logId}": { "schema": "AuditLog", "description": "Security audit trail" },
+    "/users/{uid}/notifications/{notifId}": { "schema": "object", "description": "User specific notifications" },
+    "/users/{uid}/favorites/{courtId}": { "schema": "object", "description": "User favorite courts" }
+  }
+}

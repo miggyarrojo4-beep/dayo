@@ -1,0 +1,6 @@
+{
+  "name": "Dayo's Kitchen Pickleball Court",
+  "description": "Premier pickleball court reservation and management system in Brgy. Mulay, Calauag, Quezon, Philippines.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
